@@ -12,20 +12,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# -*- protobuffer -*-
-# proto-file: devtools/kokoro/config/proto/build.proto
-# proto-message: BuildConfig
+"""Compatibility shim for langextract.registry imports."""
+# pylint: disable=duplicate-code
 
-# Location of the build script
-build_file: "kokoro/test.sh"
+from __future__ import annotations
 
-# Specify a Docker image that has Python
-container_properties {
-  docker_image: "us-central1-docker.pkg.dev/kokoro-container-bakery/kokoro/ubuntu/ubuntu2204/full:current"
-}
+import warnings
 
-# Define the structured test results
-xunit_test_results {
-  target_name: "pytest_results"
-  result_xml_path: "git/repo/pytest_results/test.xml"
-}
+from langextract import plugins
+
+
+def __getattr__(name: str):
+  """Forward to plugins module with deprecation warning."""
+  warnings.warn(
+      "`langextract.registry` is deprecated and will be removed in v2.0.0; "
+      "use `langextract.plugins` instead.",
+      FutureWarning,
+      stacklevel=2,
+  )
+  return getattr(plugins, name)
